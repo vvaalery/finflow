@@ -31,15 +31,17 @@ public class AuditEventConsumer implements Runnable {
     private static final Logger logger = Logger.getLogger(AuditEventConsumer.class.getName());
 
     public static final List<String> TOPICS = List.of(
-            "finflow.user-created",
-            "finflow.payment-request-created",
-            "finflow.payment-request-approved",
-            "finflow.payment-request-rejected",
-            "finflow.payment-calendar-created",
-            "finflow.transaction-created",
-            "finflow.transactions-imported",
-            "finflow.forecast-generated");
-
+        "finflow.user-created",
+        "finflow.payment-request-created",
+        "finflow.payment-request-approved",
+        "finflow.payment-request-rejected",
+        "finflow.payment-calendar-created",
+        "finflow.transaction-created",
+        "finflow.transaction-updated",
+        "finflow.transaction-deleted",
+        "finflow.transactions-imported",
+        "finflow.forecast-generated");
+           
     private static class InvalidMessageException extends Exception {
         InvalidMessageException(String message) {
             super(message);

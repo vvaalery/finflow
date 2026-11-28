@@ -1,3 +1,4 @@
+
 services:
   postgres:
     image: postgres:18
@@ -185,7 +186,7 @@ services:
       DB_URL: jdbc:postgresql://audit-postgres:5432/audit_db
       DB_USERNAME: postgres
       DB_PASSWORD: "1111"
-      SPRING_KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+      KAFKA_BOOTSTRAP_SERVERS: kafka:9092
     depends_on:
       audit-postgres:
         condition: service_healthy
@@ -257,7 +258,6 @@ services:
       done'
     restart: unless-stopped
 
-
   forecast-postgres:
     image: postgres:18
     container_name: finflow-forecast-postgres
@@ -284,11 +284,16 @@ services:
       SPRING_DATASOURCE_PASSWORD: "1111"
       SERVER_PORT: 8082
       FINANCE_SERVICE_URL: http://finance-service:8080
+      FINANCE_READ_TIMEOUT_MS: 8000
+      COMPANY_SERVICE_HOST: company-service
+      COMPANY_SERVICE_PORT: 9090
       SPRING_KAFKA_BOOTSTRAP_SERVERS: kafka:9092
       INTERNAL_SERVICE_TOKEN: ${INTERNAL_SERVICE_TOKEN:?INTERNAL_SERVICE_TOKEN is required}
     depends_on:
       forecast-postgres:
         condition: service_healthy
+      company-service:
+        condition: service_started
       kafka:
         condition: service_started
     networks:

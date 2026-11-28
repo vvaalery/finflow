@@ -28,10 +28,21 @@ public class AccessPolicy {
         return users.findByEmail(a.getName()).orElseThrow(() -> new AccessDeniedException("Пользователь не найден"));
     }
 
-    public boolean isAdmin(User u) { return ADMIN.equals(roleOf(u)); }
-    public boolean isDirector(User u) { return DIRECTOR.equals(roleOf(u)); }
-    public boolean isManager(User u) { return MANAGER.equals(roleOf(u)); }
-    public boolean canReadAll(User u) { return isAdmin(u) || isDirector(u) || isManager(u); }
+    public boolean isAdmin(User u) {
+        return ADMIN.equals(roleOf(u));
+    }
+
+    public boolean isDirector(User u) {
+        return DIRECTOR.equals(roleOf(u));
+    }
+
+    public boolean isManager(User u) {
+        return MANAGER.equals(roleOf(u));
+    }
+
+    public boolean canReadAll(User u) {
+        return isAdmin(u) || isDirector(u);
+    }
 
     public void requireRole(User u, String... allowed) {
         if (!Arrays.asList(allowed).contains(roleOf(u))) {
@@ -40,22 +51,25 @@ public class AccessPolicy {
     }
 
     public void requireReadCompany(User u, Company c) {
-        if (!canReadAll(u)) {
+        if (!(canReadAll(u) || (isManager(u) && owns(u, c)))) {
             throw new AccessDeniedException("Нет доступа к данным этой компании");
         }
     }
 
     public void requireWriteCompany(User u, Company c) {
-        if (!(isAdmin(u) || isManager(u))) {
+        if (!(isAdmin(u) || (isManager(u) && owns(u, c)))) {
             throw new AccessDeniedException("Нет прав на изменение данных этой компании");
         }
     }
 
     public boolean owns(User u, Company c) {
-        return isManager(u);
+        return u != null
+                && c != null
+                && c.getOwner() != null
+                && u.getId().equals(c.getOwner().getId());
     }
 
     private String roleOf(User u) {
-        return u.getRole() == null ? "" : u.getRole().getName();
+        return u == null || u.getRole() == null ? "" : u.getRole().getName();
     }
 }
