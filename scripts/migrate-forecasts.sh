@@ -1,3 +1,4 @@
+#!/usr/bin/env bash
 set -euo pipefail
 
 SRC=finflow-postgres
@@ -25,12 +26,25 @@ echo "Источник: прогнозов $(src -Atc 'SELECT count(*) FROM cash
 copy_table cash_flow_forecasts "$F_COLS"
 copy_table forecast_items "$I_COLS"
 
-SF=$(src -Atc 'SELECT count(*) FROM cash_flow_forecasts'); DF=$(dst -Atc 'SELECT count(*) FROM cash_flow_forecasts')
-SI=$(src -Atc 'SELECT count(*) FROM forecast_items');      DI=$(dst -Atc 'SELECT count(*) FROM forecast_items')
-echo "Приёмник: прогнозов $DF, элементов $DI"
+missing_ids() {
+  local table="$1"
+  {
+    echo "CREATE TEMP TABLE src_ids (id uuid);"
+    echo "COPY src_ids FROM STDIN;"
+    src -qAtc "SELECT id FROM $table"
+    echo '\.'
+    echo "SELECT count(*) FROM src_ids s WHERE NOT EXISTS (SELECT 1 FROM $table t WHERE t.id = s.id);"
+  } | dst -qAt
+}
 
-if [ "$SF" != "$DF" ] || [ "$SI" != "$DI" ]; then
-  echo "ОШИБКА: количество записей не совпадает" >&2
+MF=$(missing_ids cash_flow_forecasts)
+MI=$(missing_ids forecast_items)
+
+echo "Приёмник: прогнозов $(dst -Atc 'SELECT count(*) FROM cash_flow_forecasts'), элементов $(dst -Atc 'SELECT count(*) FROM forecast_items')"
+echo "Не перенесено: прогнозов $MF, элементов $MI"
+
+if [ "$MF" != "0" ] || [ "$MI" != "0" ]; then
+  echo "ОШИБКА: часть записей источника отсутствует в приёмнике" >&2
   exit 1
 fi
-echo "Миграция выполнена: $DF прогнозов, $DI элементов. Старые таблицы сохранены."
+echo "Миграция выполнена: все записи источника есть в приёмнике. Старые таблицы сохранены."

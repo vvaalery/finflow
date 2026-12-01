@@ -39,7 +39,7 @@ public class NotificationService {
     private final PaymentCalendarRepository paymentRepository;
     private final PaymentRequestRepository requestRepository;
     private final CashFlowHistoryService historyService;
-    private final ForecastServiceClient forecastService;
+    private final ForecastService forecastService;
     private final PlatformTransactionManager transactionManager;
 
     private final Map<UUID, Long> lastSync = new ConcurrentHashMap<>();

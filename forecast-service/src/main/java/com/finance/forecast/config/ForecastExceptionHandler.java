@@ -10,6 +10,11 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.client.ResourceAccessException;
 import org.springframework.web.client.RestClientResponseException;
 import org.springframework.web.server.ResponseStatusException;
+import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.web.HttpRequestMethodNotSupportedException;
+import org.springframework.web.bind.MissingServletRequestParameterException;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 import java.time.Instant;
 import java.util.Map;
@@ -48,6 +53,25 @@ public class ForecastExceptionHandler {
             return body(e.getStatusCode(), code == 404 ? "Компания не найдена" : "Нет доступа");
         }
         return body(HttpStatus.BAD_GATEWAY, "Finance Service вернул ошибку");
+    }
+
+        @ExceptionHandler({
+            MethodArgumentTypeMismatchException.class,
+            MissingServletRequestParameterException.class,
+            HttpMessageNotReadableException.class
+    })
+    ResponseEntity<?> invalidRequest(Exception e) {
+        return body(HttpStatus.BAD_REQUEST, "Некорректные параметры запроса");
+    }
+
+    @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
+    ResponseEntity<?> methodNotAllowed(HttpRequestMethodNotSupportedException e) {
+        return body(HttpStatus.METHOD_NOT_ALLOWED, "Метод не поддерживается");
+    }
+
+    @ExceptionHandler(NoResourceFoundException.class)
+    ResponseEntity<?> noResource(NoResourceFoundException e) {
+        return body(HttpStatus.NOT_FOUND, "Ресурс не найден");
     }
 
     @ExceptionHandler(Exception.class)
