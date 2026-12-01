@@ -21,3 +21,7 @@ jwt:
 
 auth:
   seed-demo-users: ${AUTH_SEED_DEMO_USERS:true}
+
+logging:
+  pattern:
+    level: "%5p [corr=%X{correlationId:-}]"
